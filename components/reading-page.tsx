@@ -507,7 +507,6 @@ export function ReadingPage({
             setLocalDraftText(null);
           }}
           onOpenEditor={() => router.push(`/edit/${selectedSlug}`)}
-          onExport={() => router.push(`/edit/${selectedSlug}`)}
         />
 
         <div className="reading-layout">

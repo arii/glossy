@@ -1270,7 +1270,6 @@ export function GlossEditor({
             discardChanges();
             setDiffModalOpen(false);
           }}
-          onOpenEditor={() => setDiffModalOpen(false)}
           onExport={handleExportJson}
         />
 

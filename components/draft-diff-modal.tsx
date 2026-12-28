@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import type { TextDocument } from "../lib/types";
-import { X, Trash2, Edit3, GitCommit, CheckCircle, AlertTriangle } from "lucide-react";
+import { X, Trash2, Edit3, Download, CheckCircle, AlertTriangle } from "lucide-react";
 import { areDocumentsIdentical, findDocumentDifferences } from "../lib/canonical-json";
 
 export interface DraftDiffModalProps {
@@ -585,7 +585,7 @@ export function DraftDiffModal({
                 }}
               >
                 <Edit3 style={{ width: "0.85rem", height: "0.85rem" }} />
-                Open Editor
+                Open in Editor
               </button>
             )}
 
@@ -596,6 +596,7 @@ export function DraftDiffModal({
                   onExport();
                   onClose();
                 }}
+                title="Save a copy of your draft as a JSON file"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -610,8 +611,8 @@ export function DraftDiffModal({
                   cursor: "pointer",
                 }}
               >
-                <GitCommit style={{ width: "0.85rem", height: "0.85rem" }} />
-                Export / Commit to Repo
+                <Download style={{ width: "0.85rem", height: "0.85rem" }} />
+                Download Draft JSON
               </button>
             )}
           </div>
