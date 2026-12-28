@@ -31,6 +31,7 @@ import { computeDraftDiffs } from "../components/draft-diff-modal.tsx";
 import {
   textDocumentToEditorDoc,
   editorDocToTextDocument,
+  formatAttribution,
 } from "../components/gloss-editor.tsx";
 import { sanitizeDraftForTinaMutation, commitPendingDraft } from "../lib/tina-sync.ts";
 
@@ -627,6 +628,28 @@ assert.ok(
   rawModalDiffs.some((d) => d.type === "word_raw"),
   "DraftDiffModal must display raw token changes after editing source form",
 );
+
+// Test 18: Texts without a date open cleanly and a first edit is not an upstream conflict
+mockStore.clear();
+const undatedSourceDoc = getBuiltInDocument("caedmon-hymn");
+assert.ok(undatedSourceDoc && !undatedSourceDoc.date, "Cædmon's Hymn fixture must have no date field");
+// Older saves wrote " · undefined" into source when the date was missing.
+const undatedRepoDoc = { ...undatedSourceDoc, source: `${undatedSourceDoc.source} · undefined` };
+const undatedEditor = textDocumentToEditorDoc(undatedRepoDoc);
+assert.equal(undatedEditor.date, "", "A literal 'undefined' in source must not become the date");
+assert.equal(
+  computeDocumentHash(editorDocToTextDocument(undatedEditor)),
+  computeDocumentHash(undatedRepoDoc),
+  "Opening an undated text in the editor must not change its hash",
+);
+assert.equal(formatAttribution("Tyler Lemon", undefined), "Tyler Lemon", "Attribution must skip a missing date");
+assert.equal(formatAttribution("Tyler Lemon", "undefined"), "Tyler Lemon", "Attribution must skip a literal 'undefined'");
+assert.equal(formatAttribution("Tyler Lemon", "2026"), "Tyler Lemon · 2026");
+undatedEditor.sentences[0].freeTranslation = "Now we must praise the guardian of heaven";
+writeDraft("caedmon-hymn", editorDocToTextDocument(undatedEditor), { baseHash: computeDocumentHash(undatedRepoDoc) });
+const firstEditStatus = getDraftDivergenceStatus("caedmon-hymn", undatedRepoDoc);
+assert.equal(firstEditStatus.isDiverged, true, "A first local edit must count as diverged");
+assert.equal(firstEditStatus.isUpstreamModified, false, "A first local edit must not report an upstream conflict");
 
 // Clean up
 mockStore.clear();

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import type { EditorDocument } from "./gloss-editor";
+import { formatAttribution, type EditorDocument } from "./gloss-editor";
 
 interface EditMetadataModalProps {
   document: EditorDocument;
@@ -44,7 +44,7 @@ export function EditMetadataModal({ document, onSave, onClose }: EditMetadataMod
       date: updatedDate,
       sourceEdition: updatedSourceEdition || undefined,
       shelfmark: updatedSourceEdition || document.shelfmark,
-      source: `${updatedAuthor} · ${updatedDate}`,
+      source: formatAttribution(updatedAuthor, updatedDate),
     });
   };
 

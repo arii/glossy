@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { SiteNav } from "./site-nav";
 import { SentenceRow } from "./sentence-row";
 import { PageHero } from "./page-hero";
+import { renderFormattedInlineText } from "./inline-markdown";
 import { SiteFooter } from "./site-footer";
 import { exportToGb4eLatex, plainToTexGloss } from "../data/latex-export";
 import { usePdfExport } from "../lib/use-pdf-export";
@@ -166,6 +167,15 @@ export function wordToEditorToken(w: InterlinearWord, sIdx: number, tIdx: number
   };
 }
 
+// Joins attribution parts with " · ", skipping missing parts and the literal
+// "undefined" that older saves wrote into `source`.
+export function formatAttribution(...parts: (string | undefined)[]): string {
+  return parts
+    .map((part) => (part || "").trim())
+    .filter((part) => part && part !== "undefined")
+    .join(" · ");
+}
+
 export function textDocumentToEditorDoc(doc: TextDocument): EditorDocument {
   const rawAuthor = doc.author || (doc.source ? doc.source.split(/[·•]/)[0]?.trim() : "");
   const glossedByMatch =
@@ -175,7 +185,7 @@ export function textDocumentToEditorDoc(doc: TextDocument): EditorDocument {
       ? "Tyler Lemon"
       : rawAuthor.replace(/^(Translated and glossed by\s*)+/gi, "").trim());
   const dateMatch =
-    doc.date || (doc.source ? doc.source.split(/[·•]/)[1]?.trim() : "");
+    doc.date || formatAttribution(doc.source?.split(/[·•]/)[1]);
 
   return {
     textId: doc.textId || "",
@@ -189,7 +199,7 @@ export function textDocumentToEditorDoc(doc: TextDocument): EditorDocument {
     dialect: doc.dialect,
     historicalDate: doc.historicalDate,
     date: doc.date || dateMatch,
-    source: doc.source || `${glossedByMatch} · ${dateMatch}`,
+    source: doc.source || formatAttribution(glossedByMatch, dateMatch),
     sourceFile: doc.sourceFile || "",
     sourceEdition: doc.sourceEdition || undefined,
     language: "Old English",
@@ -222,7 +232,7 @@ export function editorDocToTextDocument(doc: EditorDocument): TextDocument {
     historicalDate: doc.historicalDate || undefined,
     ...(doc.date ? { date: doc.date } : {}),
     title: doc.title,
-    source: doc.source || (resolvedAuthor ? `${resolvedAuthor} · ${doc.date}` : doc.date),
+    source: doc.source || formatAttribution(resolvedAuthor, doc.date),
     sourceFile: doc.sourceFile,
     sourceEdition: doc.sourceEdition || undefined,
     status: doc.status,
@@ -360,11 +370,12 @@ export function GlossEditor({
 
   const currentSlug = initialDocument.slug || initialDocument.textId || "";
 
-  // Compute baseline hash from the normalized version of initialDocument
+  // Hash the repository document exactly as getDraftDivergenceStatus does.
+  // A round trip through the editor format can change hashed fields such as
+  // the date, which made every first edit look like an upstream conflict.
   const baselineHash = useMemo(() => {
     try {
-      const normalized = editorDocToTextDocument(textDocumentToEditorDoc(initialDocument));
-      return computeDocumentHash(normalized);
+      return computeDocumentHash(initialDocument);
     } catch {
       return "";
     }
@@ -1040,7 +1051,10 @@ export function GlossEditor({
                     [{documentState.historicalAuthor}{documentState.historicalDate ? `, ${documentState.historicalDate}` : ""}]
                   </span>
                 )}
-                Translated and glossed by {documentState.glossedBy || documentState.author || ""} · {documentState.date}
+                Translated and glossed by{" "}
+                {renderFormattedInlineText(
+                  formatAttribution(documentState.glossedBy || documentState.author, documentState.date),
+                )}
               </p>
               {(documentState.sourceEdition || documentState.shelfmark) && (
                 <p style={{ margin: "0.15rem 0 0", fontSize: "0.82rem", color: "var(--muted-ink)" }}>
