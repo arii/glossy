@@ -583,7 +583,6 @@ export function TextDirectory({
           isUpstreamModified={diffChoice.isUpstreamModified}
           onDiscard={() => handleDelete(diffChoice)}
           onOpenEditor={() => navigate(`/edit/${diffChoice.slug}`)}
-          onExport={() => navigate(`/edit/${diffChoice.slug}`)}
         />
       )}
     </div>
