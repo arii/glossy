@@ -30,3 +30,8 @@ export function renderFormattedInlineText(text: string): ReactNode[] {
     return part;
   });
 }
+
+// Removes the inline markdown markers for plain-text output such as copied citations.
+export function stripInlineMarkdown(text: string): string {
+  return text.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1");
+}
