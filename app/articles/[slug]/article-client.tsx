@@ -6,6 +6,7 @@ import { SiteNav } from "../../../components/site-nav";
 import { SiteFooter } from "../../../components/site-footer";
 import Link from "next/link";
 import { useEffect, useState, ReactNode } from "react";
+import { renderFormattedInlineText } from "../../../components/inline-markdown";
 import client from "../../../tina/__generated__/client";
 import type { ArticleQuery } from "../../../tina/__generated__/types";
 import type { LocalArticle } from "../../../lib/articles";
@@ -26,36 +27,6 @@ const ARTICLE_QUERY = `
     }
   }
 `;
-
-function renderFormattedInlineText(text: string): ReactNode[] {
-  // Regex to split bold (**...**), italic (*...*), and code (`...`)
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={i}>{part.slice(2, -2)}</strong>;
-    }
-    if (part.startsWith("*") && part.endsWith("*")) {
-      return <em key={i}>{part.slice(1, -1)}</em>;
-    }
-    if (part.startsWith("`") && part.endsWith("`")) {
-      return (
-        <code
-          key={i}
-          style={{
-            background: "var(--rule)",
-            padding: "0.15rem 0.35rem",
-            borderRadius: "0.2rem",
-            fontSize: "0.9em",
-            fontFamily: "monospace",
-          }}
-        >
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    return part;
-  });
-}
 
 function SimpleMarkdownRenderer({ content }: { content: string }) {
   const lines = content.split("\n");
