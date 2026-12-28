@@ -20,6 +20,7 @@ import {
   getDraftDivergenceStatus,
 } from "../lib/local-drafts";
 import { isBuiltInSlug, getBuiltInMetadata, getBuiltInDocument } from "../lib/corpus-registry";
+import { renderFormattedInlineText } from "./inline-markdown";
 
 import type { TextDocument } from "../lib/types";
 
@@ -301,7 +302,7 @@ export function TextDirectory({
                     lineHeight: 1.35,
                   }}
                 >
-                  {displayAuthor}
+                  {renderFormattedInlineText(displayAuthor)}
                 </p>
 
                 {/* Witness / Manuscript line */}

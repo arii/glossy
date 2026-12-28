@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Copy, Check, X, BookOpen, ShieldCheck, Scroll, Calendar, User } from "lucide-react";
 import { tinaField } from "tinacms/dist/react";
 import { getBuiltInMetadata } from "../lib/corpus-registry";
+import { renderFormattedInlineText, stripInlineMarkdown } from "./inline-markdown";
 import initialAttributionData from "../content/pages/attribution.json";
 
 export type CitationFormat = "bibtex" | "unified" | "apa" | "chicago";
@@ -107,13 +108,15 @@ export function AttributionCard({
 
   const creatorSurname = activePlatformCreator.split(" ").slice(-1)[0];
   const creatorGiven = activePlatformCreator.split(" ").slice(0, -1).join(" ") || activePlatformCreator;
-  const editorSurname = activeEditor.split(" ").slice(-1)[0];
-  const editorGiven = activeEditor.split(" ").slice(0, -1).join(" ") || activeEditor;
+  // Citations are copied as plain text, so they drop markdown markers from the editor field.
+  const citationEditor = stripInlineMarkdown(activeEditor);
+  const editorSurname = citationEditor.split(" ").slice(-1)[0];
+  const editorGiven = citationEditor.split(" ").slice(0, -1).join(" ") || citationEditor;
 
   const bibtexAuthor = `${creatorSurname}, ${creatorGiven} and ${editorSurname}, ${editorGiven}`;
-  const unifiedAuthor = `${creatorSurname}, ${creatorGiven} & ${activeEditor}`;
+  const unifiedAuthor = `${creatorSurname}, ${creatorGiven} & ${citationEditor}`;
   const apaAuthor = `${creatorSurname}, ${creatorGiven.charAt(0)}., & ${editorSurname}, ${editorGiven.charAt(0)}.`;
-  const chicagoAuthor = `${creatorSurname}, ${creatorGiven}, and ${activeEditor}`;
+  const chicagoAuthor = `${creatorSurname}, ${creatorGiven}, and ${citationEditor}`;
 
   const baseVars = {
     bibtexKey,
@@ -121,8 +124,8 @@ export function AttributionCard({
     booktitle: activeBooktitle,
     year: activeEditionDate,
     platformCreator: activePlatformCreator,
-    defaultEditor: activeEditor,
-    editorNote: `linguistic glossing and annotation by ${activeEditor}; critical edition: ${activeSourceEdition}`,
+    defaultEditor: citationEditor,
+    editorNote: `linguistic glossing and annotation by ${citationEditor}; critical edition: ${activeSourceEdition}`,
     url: `https://glossed.pages.dev/read/${slug}`,
     source: `${activeShelfmark} (${activeSourceEdition})`,
     shelfmark: activeShelfmark,
@@ -308,15 +311,15 @@ export function AttributionCard({
                 rel="noopener noreferrer"
                 style={{ color: "inherit", textDecoration: "underline" }}
               >
-                {activeEditor}
+                {renderFormattedInlineText(activeEditor)}
               </a>
             ) : (
-              activeEditor
+              renderFormattedInlineText(activeEditor)
             )}
           </p>
           {activeAuthor && activeAuthor !== activeEditor && (
             <p style={{ margin: "0.15rem 0 0", fontSize: "0.75rem", color: "var(--muted-ink)" }}>
-              Author: {activeAuthor}
+              Author: {renderFormattedInlineText(activeAuthor)}
             </p>
           )}
         </div>
