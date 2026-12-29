@@ -114,13 +114,16 @@ export function AttributionCard({
   const editorGiven = citationEditor.split(" ").slice(0, -1).join(" ") || citationEditor;
   // One person in both roles is cited once.
   const isSoleEditor = citationEditor === activePlatformCreator;
+  // An AI-glossed text with no human editor credits no person: the edition is cited under the platform's name.
+  const aiGlossed = Boolean(builtIn?.aiGlossed) && (!editor || editor === builtIn?.editor);
+  const corporateAuthor = "Glossy";
 
   const creatorName = `${creatorSurname}, ${creatorGiven}`;
-  const bibtexAuthor = isSoleEditor ? creatorName : `${creatorName} and ${editorSurname}, ${editorGiven}`;
-  const unifiedAuthor = isSoleEditor ? creatorName : `${creatorName} & ${citationEditor}`;
+  const bibtexAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName} and ${editorSurname}, ${editorGiven}`;
+  const unifiedAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName} & ${citationEditor}`;
   const apaCreator = `${creatorSurname}, ${creatorGiven.charAt(0)}.`;
-  const apaAuthor = isSoleEditor ? apaCreator : `${apaCreator}, & ${editorSurname}, ${editorGiven.charAt(0)}.`;
-  const chicagoAuthor = isSoleEditor ? creatorName : `${creatorName}, and ${citationEditor}`;
+  const apaAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? apaCreator : `${apaCreator}, & ${editorSurname}, ${editorGiven.charAt(0)}.`;
+  const chicagoAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName}, and ${citationEditor}`;
 
   const baseVars = {
     bibtexKey,
@@ -129,7 +132,7 @@ export function AttributionCard({
     year: activeEditionDate,
     platformCreator: activePlatformCreator,
     defaultEditor: citationEditor,
-    editorRole: isSoleEditor ? "ed" : "eds",
+    editorRole: aiGlossed ? "comp" : isSoleEditor ? "ed" : "eds",
     editorNote: `linguistic glossing and annotation by ${citationEditor}; critical edition: ${activeSourceEdition}`,
     url: `https://glossed.pages.dev/read/${slug}`,
     source: `${activeShelfmark} (${activeSourceEdition})`,
@@ -310,7 +313,7 @@ export function AttributionCard({
         <div>
           <span style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--accent)", fontWeight: 700 }}>
             <User style={{ width: "0.75rem", height: "0.75rem" }} />{" "}
-            {isSoleEditor ? "Editor" : "Linguistic Subject Matter Expert & Editor"}
+            {aiGlossed ? "Glossing" : isSoleEditor ? "Editor" : "Linguistic Subject Matter Expert & Editor"}
           </span>
           <p
             data-tina-field={tinaField(activeConfig, "defaultEditor")}
