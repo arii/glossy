@@ -34,17 +34,22 @@ export function EditMetadataModal({ document, onSave, onClose }: EditMetadataMod
     const updatedAuthor = metaAuthor.trim() || document.author;
     const updatedDate = metaDate.trim() || document.date;
     const updatedSourceEdition = metaSourceEdition.trim();
+    // This form has one credit field. Only credits that matched it follow the edit,
+    // so a text with its own editor or glosser keeps them.
+    const followAuthor = (credit?: string) => (!credit || credit === document.author ? updatedAuthor : credit);
 
     onSave({
       title: updatedTitle,
       author: updatedAuthor,
       historicalAuthor: updatedHistAuthor,
-      glossedBy: updatedAuthor,
-      editor: updatedAuthor,
+      glossedBy: followAuthor(document.glossedBy),
+      editor: followAuthor(document.editor),
       date: updatedDate,
       sourceEdition: updatedSourceEdition || undefined,
       shelfmark: updatedSourceEdition || document.shelfmark,
-      source: formatAttribution(updatedAuthor, updatedDate),
+      source: document.source.startsWith(document.author)
+        ? formatAttribution(updatedAuthor, updatedDate)
+        : document.source,
     });
   };
 

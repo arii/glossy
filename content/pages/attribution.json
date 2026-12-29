@@ -5,7 +5,7 @@
   "attributionStandardsTitle": "Collaborative Development & Standards",
   "bibtexCitationTemplate": "@incollection{{{bibtexKey}},\n  author       = {{{author}}},\n  title        = {{{{title}}}},\n  booktitle    = {{{booktitle}}},\n  year         = {{{year}}},\n  note         = {Interlinear glossing following Leipzig standards with gb4e LaTeX formatting},\n  url          = {{{url}}}\n}",
   "booktitle": "Glossy: Digital Scholarly Editions of Old English Interlinear Texts",
-  "chicagoCitationTemplate": "{{author}}, eds. {{year}}. \"{{title}}.\" {{booktitle}}. Platform created by {{platformCreator}}. Source: {{source}}.",
+  "chicagoCitationTemplate": "{{author}}, {{editorRole}}. {{year}}. \"{{title}}.\" {{booktitle}}. Platform created by {{platformCreator}}. Source: {{source}}.",
   "defaultEditor": "Tyler Lemon",
   "defaultEditorUrl": "https://sites.google.com/view/tyler-lemon",
   "description": "Provenance, manuscript shelfmarks, and academic citation formats for digital scholarly editions of Old English interlinear texts.",

@@ -10,6 +10,7 @@ export interface BuiltInTextMetadata {
   title: string;
   author: string;
   editor?: string;
+  reviewNote?: string;
   shelfmark?: string;
   dialect?: string;
   historicalDate?: string;
@@ -43,6 +44,7 @@ function extractMetadata(doc: TextDocument): BuiltInTextMetadata {
     title: doc.title,
     author: doc.author || doc.historicalAuthor || "Anonymous",
     editor: doc.editor || doc.glossedBy,
+    reviewNote: doc.reviewNote,
     shelfmark: doc.shelfmark,
     dialect: doc.dialect,
     historicalDate: doc.historicalDate,

@@ -118,6 +118,8 @@ export type TextDocument = Passage & {
   historicalAuthor?: string;
   editor?: string;
   glossedBy?: string;
+  /** Caution shown beside the credits, never inside them, so citations stay clean. */
+  reviewNote?: string;
   date?: string;
   historicalDate?: string;
   dialect?: string;

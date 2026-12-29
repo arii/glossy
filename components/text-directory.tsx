@@ -319,6 +319,12 @@ export function TextDirectory({
                   </p>
                 )}
 
+                {meta?.reviewNote && (
+                  <p style={{ margin: "0 0 0.65rem", fontSize: "0.78rem", color: "var(--muted-ink)", lineHeight: 1.35 }}>
+                    {renderFormattedInlineText(meta.reviewNote)}
+                  </p>
+                )}
+
                 {/* Sentence and Token Counts if available */}
                 {(choice.sentenceCount !== undefined || choice.tokenCount !== undefined) && (
                   <p
