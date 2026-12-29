@@ -139,7 +139,7 @@ try {
     "Developed by",
     "Ariel Anders",
     "Tyler Lemon",
-    "https://boomtick.blog/services",
+    "https://arii.github.io/consulting/",
     "https://sites.google.com/view/tyler-lemon",
   ]);
 
