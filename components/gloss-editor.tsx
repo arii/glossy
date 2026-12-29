@@ -90,6 +90,7 @@ export interface EditorDocument {
   historicalAuthor?: string;
   glossedBy?: string;
   editor?: string;
+  reviewNote?: string;
   shelfmark?: string;
   dialect?: string;
   historicalDate?: string;
@@ -195,6 +196,7 @@ export function textDocumentToEditorDoc(doc: TextDocument): EditorDocument {
     historicalAuthor: doc.historicalAuthor,
     glossedBy: doc.glossedBy || glossedByMatch,
     editor: doc.editor || glossedByMatch,
+    reviewNote: doc.reviewNote,
     shelfmark: doc.shelfmark,
     dialect: doc.dialect,
     historicalDate: doc.historicalDate,
@@ -227,6 +229,7 @@ export function editorDocToTextDocument(doc: EditorDocument): TextDocument {
     historicalAuthor: doc.historicalAuthor || undefined,
     glossedBy: doc.glossedBy || undefined,
     editor: doc.editor || undefined,
+    reviewNote: doc.reviewNote || undefined,
     shelfmark: doc.shelfmark || undefined,
     dialect: doc.dialect || undefined,
     historicalDate: doc.historicalDate || undefined,
@@ -1056,6 +1059,11 @@ export function GlossEditor({
                   formatAttribution(documentState.glossedBy || documentState.author, documentState.date),
                 )}
               </p>
+              {documentState.reviewNote && (
+                <p style={{ margin: "0.15rem 0 0", fontSize: "0.82rem", color: "var(--muted-ink)" }}>
+                  {renderFormattedInlineText(documentState.reviewNote)}
+                </p>
+              )}
               {(documentState.sourceEdition || documentState.shelfmark) && (
                 <p style={{ margin: "0.15rem 0 0", fontSize: "0.82rem", color: "var(--muted-ink)" }}>
                   Witness / Shelfmark: {documentState.sourceEdition || documentState.shelfmark}

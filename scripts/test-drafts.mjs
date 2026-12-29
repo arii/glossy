@@ -585,6 +585,16 @@ editorState.historicalAuthor = "Cynewulf";
 const editedTextDoc = editorDocToTextDocument(editorState);
 assert.equal(editedTextDoc.author, "Jane Doe", "Author must be preserved in serialized document");
 assert.equal(editedTextDoc.historicalAuthor, "Cynewulf", "Historical author must be preserved in serialized document");
+assert.equal(editedTextDoc.editor, wandererDoc.editor, "Editor credit must not follow an author edit");
+assert.ok(wandererDoc.reviewNote, "The Wanderer must carry its AI warning as a review note");
+assert.equal(
+  sanitizeDraftForTinaMutation(editedTextDoc).reviewNote,
+  wandererDoc.reviewNote,
+  "Review note must survive the editor and the commit",
+);
+for (const { slug, author, editor } of BUILT_IN_CORPUS.filter((t) => t.slug !== "ohthere")) {
+  assert.ok(!/WARNING/.test(`${author}${editor}`), `${slug} must not store the AI warning as a credit`);
+}
 
 // Save draft (simulating immediate modal save or autosave flush)
 writeDraft("the-wanderer", editedTextDoc, { baseHash: wandererBaseHash });

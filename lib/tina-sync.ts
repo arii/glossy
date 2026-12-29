@@ -147,6 +147,7 @@ export function sanitizeDraftForTinaMutation(
     historicalAuthor: doc.historicalAuthor ? String(doc.historicalAuthor) : undefined,
     glossedBy: doc.glossedBy ? String(doc.glossedBy) : undefined,
     editor: doc.editor ? String(doc.editor) : undefined,
+    reviewNote: doc.reviewNote ? String(doc.reviewNote) : undefined,
     shelfmark: doc.shelfmark ? String(doc.shelfmark) : undefined,
     dialect: doc.dialect ? String(doc.dialect) : undefined,
     historicalDate: doc.historicalDate ? String(doc.historicalDate) : undefined,

@@ -112,19 +112,28 @@ export function AttributionCard({
   const citationEditor = stripInlineMarkdown(activeEditor);
   const editorSurname = citationEditor.split(" ").slice(-1)[0];
   const editorGiven = citationEditor.split(" ").slice(0, -1).join(" ") || citationEditor;
+  // One person in both roles is cited once.
+  const isSoleEditor = citationEditor === activePlatformCreator;
+  // An AI-glossed text with no human editor credits no person: the edition is cited under the platform's name.
+  const aiGlossed = Boolean(builtIn?.aiGlossed) && (!editor || editor === builtIn?.editor);
+  const corporateAuthor = "Glossy";
 
-  const bibtexAuthor = `${creatorSurname}, ${creatorGiven} and ${editorSurname}, ${editorGiven}`;
-  const unifiedAuthor = `${creatorSurname}, ${creatorGiven} & ${citationEditor}`;
-  const apaAuthor = `${creatorSurname}, ${creatorGiven.charAt(0)}., & ${editorSurname}, ${editorGiven.charAt(0)}.`;
-  const chicagoAuthor = `${creatorSurname}, ${creatorGiven}, and ${citationEditor}`;
+  const creatorName = `${creatorSurname}, ${creatorGiven}`;
+  const bibtexAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName} and ${editorSurname}, ${editorGiven}`;
+  const unifiedAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName} & ${citationEditor}`;
+  const apaCreator = `${creatorSurname}, ${creatorGiven.charAt(0)}.`;
+  const apaAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? apaCreator : `${apaCreator}, & ${editorSurname}, ${editorGiven.charAt(0)}.`;
+  const chicagoAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName}, and ${citationEditor}`;
 
   const baseVars = {
     bibtexKey,
-    title,
+    // The AI label travels with a copied citation.
+    title: aiGlossed ? `${title} [AI-generated glosses, not reviewed]` : title,
     booktitle: activeBooktitle,
     year: activeEditionDate,
     platformCreator: activePlatformCreator,
     defaultEditor: citationEditor,
+    editorRole: aiGlossed ? "comp" : isSoleEditor ? "ed" : "eds",
     editorNote: `linguistic glossing and annotation by ${citationEditor}; critical edition: ${activeSourceEdition}`,
     url: `https://glossed.pages.dev/read/${slug}`,
     source: `${activeShelfmark} (${activeSourceEdition})`,
@@ -258,6 +267,12 @@ export function AttributionCard({
         </div>
       )}
 
+      {builtIn?.reviewNote && (
+        <p role="note" style={{ margin: "0 0 1rem", fontSize: "0.82rem", color: "var(--ink)", lineHeight: 1.5 }}>
+          {renderFormattedInlineText(builtIn.reviewNote)}
+        </p>
+      )}
+
       {/* Provenance Metadata Grid (Tiles) */}
       <div
         style={{
@@ -298,7 +313,8 @@ export function AttributionCard({
         {/* Tile 2: Linguistic Subject Matter Expert */}
         <div>
           <span style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--accent)", fontWeight: 700 }}>
-            <User style={{ width: "0.75rem", height: "0.75rem" }} /> Linguistic Subject Matter Expert &amp; Editor
+            <User style={{ width: "0.75rem", height: "0.75rem" }} />{" "}
+            {aiGlossed ? "Glossing" : isSoleEditor ? "Editor" : "Linguistic Subject Matter Expert & Editor"}
           </span>
           <p
             data-tina-field={tinaField(activeConfig, "defaultEditor")}

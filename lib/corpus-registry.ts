@@ -10,6 +10,9 @@ export interface BuiltInTextMetadata {
   title: string;
   author: string;
   editor?: string;
+  reviewNote?: string;
+  /** Glossed by AI with no human editor: no person is credited for the glossing. */
+  aiGlossed?: boolean;
   shelfmark?: string;
   dialect?: string;
   historicalDate?: string;
@@ -43,6 +46,8 @@ function extractMetadata(doc: TextDocument): BuiltInTextMetadata {
     title: doc.title,
     author: doc.author || doc.historicalAuthor || "Anonymous",
     editor: doc.editor || doc.glossedBy,
+    reviewNote: doc.reviewNote,
+    aiGlossed: Boolean(doc.reviewNote) && (!doc.editor || doc.editor === doc.glossedBy),
     shelfmark: doc.shelfmark,
     dialect: doc.dialect,
     historicalDate: doc.historicalDate,

@@ -84,6 +84,7 @@ export default defineConfig({
           { type: "string", name: "historicalAuthor", label: "Historical Author" },
           { type: "string", name: "glossedBy", label: "Glossed By" },
           { type: "string", name: "editor", label: "Editor / Glossing Attribution" },
+          { type: "string", name: "reviewNote", label: "Review Note (shown beside the credits)", ui: { component: "textarea" } },
           { type: "string", name: "shelfmark", label: "Primary Manuscript Shelfmark" },
           { type: "string", name: "dialect", label: "Dialect" },
           { type: "string", name: "historicalDate", label: "Historical Date" },
