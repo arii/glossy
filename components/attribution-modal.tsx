@@ -127,7 +127,8 @@ export function AttributionCard({
 
   const baseVars = {
     bibtexKey,
-    title,
+    // The AI label travels with a copied citation.
+    title: aiGlossed ? `${title} [AI-generated glosses, not reviewed]` : title,
     booktitle: activeBooktitle,
     year: activeEditionDate,
     platformCreator: activePlatformCreator,
