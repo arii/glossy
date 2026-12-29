@@ -14,7 +14,7 @@
   "heading": "Scholarly Attribution & Citation",
   "pageId": "attribution",
   "platformCreator": "Ariel Anders",
-  "platformCreatorUrl": "https://boomtick.blog/services",
+  "platformCreatorUrl": "https://arii.github.io/consulting/",
   "title": "Scholarly Attribution & Citation Standards",
   "unifiedLsaCitationTemplate": "{{author}}. {{year}}. {{title}}. In {{booktitle}}. Digital platform created by {{platformCreator}}. Source/Witness: {{source}}. {{linguisticPackage}}."
 }
