@@ -122,7 +122,10 @@ export function AttributionCard({
   const bibtexAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName} and ${editorSurname}, ${editorGiven}`;
   const unifiedAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName} & ${citationEditor}`;
   const apaCreator = `${creatorSurname}, ${creatorGiven.charAt(0)}.`;
-  const apaAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? apaCreator : `${apaCreator}, & ${editorSurname}, ${editorGiven.charAt(0)}.`;
+  // The APA template adds the full stop after the last initial.
+  const apaAuthor = (
+    aiGlossed ? corporateAuthor : isSoleEditor ? apaCreator : `${apaCreator}, & ${editorSurname}, ${editorGiven.charAt(0)}.`
+  ).replace(/\.$/, "");
   const chicagoAuthor = aiGlossed ? corporateAuthor : isSoleEditor ? creatorName : `${creatorName}, and ${citationEditor}`;
 
   const baseVars = {

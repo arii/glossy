@@ -52,7 +52,9 @@ ${author ? `\\author{${escapeTex(author)}}` : ""}
 ${document.sourceFile?.includes("Voyages") ? "\\addbibresource{Voyages_of_Ohthere_Wulfstan.bib}\n" : ""}
 \\begin{document}
 \\maketitle
-
+${document.reviewNote ? `
+\\noindent{\\small ${escapeTex(document.reviewNote.replace(/\*\*/g, ""))}}
+` : ""}
 \\section{Text}
 `;
 

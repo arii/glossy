@@ -47,7 +47,7 @@ function extractMetadata(doc: TextDocument): BuiltInTextMetadata {
     author: doc.author || doc.historicalAuthor || "Anonymous",
     editor: doc.editor || doc.glossedBy,
     reviewNote: doc.reviewNote,
-    aiGlossed: Boolean(doc.reviewNote) && (!doc.editor || doc.editor === doc.glossedBy),
+    aiGlossed: /^AI\b/.test(doc.glossedBy || "") && (!doc.editor || doc.editor === doc.glossedBy),
     shelfmark: doc.shelfmark,
     dialect: doc.dialect,
     historicalDate: doc.historicalDate,

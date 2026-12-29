@@ -592,9 +592,11 @@ assert.equal(
   wandererDoc.reviewNote,
   "Review note must survive the editor and the commit",
 );
-for (const { slug, author, editor } of BUILT_IN_CORPUS.filter((t) => t.slug !== "ohthere")) {
+for (const { slug, author, editor } of BUILT_IN_CORPUS) {
   assert.ok(!/WARNING/.test(`${author}${editor}`), `${slug} must not store the AI warning as a credit`);
 }
+assert.equal(getBuiltInMetadata("ohthere").aiGlossed, false, "Ohthere must cite its human glosser");
+assert.equal(getBuiltInMetadata("the-wanderer").aiGlossed, true, "AI-glossed texts must credit no person");
 
 // Save draft (simulating immediate modal save or autosave flush)
 writeDraft("the-wanderer", editedTextDoc, { baseHash: wandererBaseHash });
