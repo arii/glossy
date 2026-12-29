@@ -85,8 +85,8 @@ try {
   await check("/read/caedmon-hymn", [
     "Cædmon's Hymn",
     "Nū",
-    "sculon",
-    "Guardian of the heavenly kingdom",
+    "sċul-on",
+    "Guardian of the kingdom of heaven",
   ]);
   await check("/read/the-wanderer", [
     "The Wanderer (Opening)",
