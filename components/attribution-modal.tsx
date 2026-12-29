@@ -89,6 +89,9 @@ export function AttributionCard({
   const activeHistoricalDate = historicalDate || builtIn?.historicalDate || builtIn?.origDate || "c. 890–900 AD";
   const activeSourceEdition = sourceEdition || builtIn?.sourceEdition || "Old English Orosius (ed. Bately 1980 / Sweet)";
 
+  // Some texts name their edition in both fields, so there is no manuscript to show or cite.
+  const isEditionOnly = activeShelfmark === activeSourceEdition;
+
   const activeEditionDate = activeConfig.editionDate || initialAttributionData.editionDate || "2026";
   const activeBooktitle = activeConfig.booktitle || initialAttributionData.booktitle || "Glossy: Digital Scholarly Editions of Old English Interlinear Texts";
   const activeLinguisticPackage =
@@ -136,7 +139,7 @@ export function AttributionCard({
     editorRole: aiGlossed ? "comp" : isSoleEditor ? "ed" : "eds",
     editorNote: `linguistic glossing and annotation by ${citationEditor}; critical edition: ${activeSourceEdition}`,
     url: `https://glossed.pages.dev/read/${slug}`,
-    source: `${activeShelfmark} (${activeSourceEdition})`,
+    source: isEditionOnly ? activeSourceEdition : `${activeShelfmark} (${activeSourceEdition})`,
     shelfmark: activeShelfmark,
     sourceEdition: activeSourceEdition,
     linguisticPackage: activeLinguisticPackage,
@@ -350,15 +353,16 @@ export function AttributionCard({
           </p>
         </div>
 
-        {/* Tile 4: Primary Manuscript Shelfmark */}
+        {/* Tile 4: Primary Manuscript Shelfmark, or the edition when no manuscript is given */}
         <div>
           <span style={{ display: "flex", alignItems: "center", gap: "0.3rem", fontSize: "0.72rem", textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--accent)", fontWeight: 700 }}>
-            <BookOpen style={{ width: "0.75rem", height: "0.75rem" }} /> Primary Manuscript Shelfmark
+            <BookOpen style={{ width: "0.75rem", height: "0.75rem" }} />{" "}
+            {isEditionOnly ? "Source Edition" : "Primary Manuscript Shelfmark"}
           </span>
           <p style={{ margin: "0.2rem 0 0", fontSize: "0.85rem", color: "var(--ink)" }}>
             {activeShelfmark}
           </p>
-          {activeSourceEdition && (
+          {activeSourceEdition && !isEditionOnly && (
             <p style={{ margin: "0.15rem 0 0", fontSize: "0.75rem", color: "var(--muted-ink)" }}>
               Edition: {activeSourceEdition}
             </p>
