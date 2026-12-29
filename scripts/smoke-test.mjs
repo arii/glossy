@@ -156,7 +156,7 @@ try {
     "Digital Platform Creator",
     "Linguistic Subject Matter Expert",
     "Historical Date &amp; Dialect",
-    "Primary Manuscript Shelfmark",
+    "Source Edition",
     "Collaborative Development &amp; Standards",
     "Cite This Edition",
     "Ariel Anders",

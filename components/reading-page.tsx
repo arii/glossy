@@ -183,7 +183,12 @@ export function ReadingPage({
   const currentTitle = readingPassage?.title;
   const witnessShelfmark = selectedText?.shelfmark;
   const sourceEdition = selectedText?.sourceEdition;
-  const currentSource = witnessShelfmark && sourceEdition ? `Witness: ${witnessShelfmark} · Critical Edition: ${sourceEdition}` : "";
+  const currentSource =
+    witnessShelfmark && sourceEdition
+      ? witnessShelfmark === sourceEdition
+        ? `Source Edition: ${sourceEdition}`
+        : `Witness: ${witnessShelfmark} · Critical Edition: ${sourceEdition}`
+      : "";
 
     // Aggregate all notes across sentences
   // Memoized because flatMap and nested iterations are expensive to run on every state change (e.g. hover).
