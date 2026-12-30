@@ -45,6 +45,9 @@ export function generateTypstSource(doc: TextDocument): string {
       `#align(center)[#text(size: 9.5pt, style: "italic", fill: rgb("#544e45"))[${escapeTypst(metaParts.join("  ·  "))}]]`,
     );
   }
+  if (doc.reviewNote) {
+    lines.push(`#text(size: 9pt)[${escapeTypst(doc.reviewNote.replace(/\*\*/g, ""))}]`);
+  }
 
   lines.push("#v(1.5em)");
 
