@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1](https://github.com/arii/glossy/compare/glossy-v0.2.0...glossy-v0.2.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **attribution:** cite each source once and keep Tina's credits on rebuild ([#177](https://github.com/arii/glossy/issues/177)) ([41f8947](https://github.com/arii/glossy/commit/41f89472a89cf134c3efb4ebb699f39bf9399b80))
+* **content:** credit Tyler Lemon by name for Ohthere and move the help and warning to its note ([#178](https://github.com/arii/glossy/issues/178)) ([0c0c938](https://github.com/arii/glossy/commit/0c0c938a1ee3f15e9a3f1c2d1247e3422c47dd62))
+* **content:** keep the AI warning out of credits and citations ([#175](https://github.com/arii/glossy/issues/175)) ([bdfbd1e](https://github.com/arii/glossy/commit/bdfbd1e6d9bc2abda503cdc79f2f3fbc56ddea9f))
+* point the developer credit at the consulting page (tech-dancer[#5096](https://github.com/arii/glossy/issues/5096)) ([#179](https://github.com/arii/glossy/issues/179)) ([492fa25](https://github.com/arii/glossy/commit/492fa257c0ae867aa86b31fa50ee4b35bf6e384e))
+
 ## [0.2.0](https://github.com/arii/glossy/compare/glossy-v0.1.0...glossy-v0.2.0) (2026-12-29)
 
 
