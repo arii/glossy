@@ -37,12 +37,6 @@ export function DraftSyncPrompt({
     refreshPendingDrafts();
   }, [refreshPendingDrafts, forceShow, currentSlug]);
 
-  useEffect(() => {
-    if (forceShow) {
-      setIsDismissed(false);
-    }
-  }, [forceShow]);
-
   // Listen for local draft updates in browser window
   useEffect(() => {
     const handleStorageChange = () => {
@@ -56,7 +50,7 @@ export function DraftSyncPrompt({
     };
   }, [refreshPendingDrafts]);
 
-  if (isDismissed && !forceShow) {
+  if (isDismissed) {
     return null;
   }
 
