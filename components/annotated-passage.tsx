@@ -63,7 +63,7 @@ export function AnnotatedPassage({
 
   return (
     <div className="interlinear-block">
-      <div className="old-english" aria-label="Source gloss line">
+      <div className="old-english" role="group" aria-label="Source gloss line">
         {segments.map((segment, index) => {
           if (segment.type === "text") {
             return (
@@ -127,13 +127,14 @@ export function AnnotatedPassage({
                     }
                   }}
                   title={`[${note.type}] ${note.text}`}
+                  aria-label={`Note ${note.marker || "*"}: ${note.text}`}
                   style={{
                     background: "transparent",
                     border: "none",
                     padding: "0 1px",
                     fontSize: "0.72rem",
                     fontWeight: 800,
-                    color: "#b45309",
+                    color: "var(--accent)",
                     cursor: "pointer",
                     verticalAlign: "super",
                     lineHeight: 1,
@@ -161,13 +162,14 @@ export function AnnotatedPassage({
               }
             }}
             title={`[${note.type}] ${note.text}`}
+            aria-label={`Footnote ${note.marker || "fn"}: ${note.text}`}
             style={{
               background: "transparent",
               border: "none",
               padding: "0 2px",
               fontSize: "0.75rem",
               fontWeight: 800,
-              color: "#92400e",
+              color: "var(--accent)",
               cursor: "pointer",
               verticalAlign: "super",
               marginLeft: "2px",

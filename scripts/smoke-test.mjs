@@ -45,6 +45,15 @@ try {
   }
 }
 
+function escapeAttribute(value) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 async function check(path, expectedText) {
   const response = await fetch(`${baseUrl}${path}`);
   const body = await response.text();
@@ -76,6 +85,40 @@ try {
     "Ohthere",
     "Ohthere said to his lord, King Alfred",
   ]);
+
+  const sourceLines = [...reader.matchAll(/<div class="old-english"([^>]*)>/gu)];
+  if (
+    sourceLines.length === 0 ||
+    sourceLines.some(
+      ([, attributes]) =>
+        !attributes.includes('role="group"') ||
+        !attributes.includes('aria-label="Source gloss line"'),
+    )
+  ) {
+    throw new Error("Every source gloss line must be a labelled group.");
+  }
+
+  const ohthere = JSON.parse(readFileSync("content/texts/ohthere.json", "utf8"));
+  const generalNotes = ohthere.sentences
+    .flatMap((sentence) => sentence.notes ?? [])
+    .filter((note) => note.targetWordIndex == null);
+  const noteButtons = [...reader.matchAll(/<button\b[^>]*title="\[[^\]]*\][^"]*"[^>]*>/gu)].map(
+    (match) => match[0],
+  );
+  if (noteButtons.length !== generalNotes.length) {
+    throw new Error(`Expected ${generalNotes.length} note buttons, found ${noteButtons.length}.`);
+  }
+  for (const note of generalNotes) {
+    const label = escapeAttribute(`Footnote ${note.marker || "fn"}: ${note.text}`);
+    const button = noteButtons.find((candidate) => candidate.includes(`aria-label="${label}"`));
+    if (!button) {
+      throw new Error(`Note ${note.id} does not have the accessible name: ${label}`);
+    }
+    if (!button.includes("color:var(--accent)")) {
+      throw new Error(`Note ${note.id} does not use the accent theme token.`);
+    }
+  }
+
   await check("/read/beowulf-prologue", [
     "Beowulf: Prologue (Lines 1–11)",
     "Hwæt!",
