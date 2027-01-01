@@ -15,6 +15,7 @@ export const DRAFT_STORAGE_PREFIX = "glossy:v1:draft:";
 export const PENDING_MANIFEST_KEY = "glossy:v1:pending_drafts";
 export const HIDDEN_SLUGS_KEY = "glossy:v1:deleted_slugs";
 export const ACTIVE_SLUG_KEY = "glossy:v1:active_slug";
+export const AUTOSAVE_PREFERENCE_KEY = "glossy:v1:pref:autosave";
 export const TINA_AUTH_STORAGE_KEY = "tinacms-auth";
 
 export interface StoredDraft {
@@ -117,6 +118,25 @@ function getStorage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+export function getAutosavePreference(): boolean {
+  const storage = getStorage();
+  if (!storage) return true;
+  try {
+    const stored = storage.getItem(AUTOSAVE_PREFERENCE_KEY);
+    return stored === null ? true : JSON.parse(stored) !== false;
+  } catch {
+    return true;
+  }
+}
+
+export function setAutosavePreference(enabled: boolean): void {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(AUTOSAVE_PREFERENCE_KEY, JSON.stringify(enabled));
+  } catch {}
 }
 
 export function readDraft(slug: string): StoredDraft | null {

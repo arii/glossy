@@ -108,8 +108,12 @@ try {
     "Explanation",
     "Export JSON",
     "Export LaTeX",
-    "Save draft",
+    "Autosave",
+    "Draft saved locally",
   ]);
+  if (editorOhthere.includes("Save draft")) {
+    throw new Error("The default autosave editor must not contain a redundant manual save button.");
+  }
   if (editorOhthere.includes("Tina Admin ↗")) {
     throw new Error("The editor header should not contain a redundant Tina Admin button.");
   }

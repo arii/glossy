@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { SiteNav } from "./site-nav";
 import { SentenceRow } from "./sentence-row";
@@ -20,9 +20,11 @@ import {
 import {
   computeDocumentHash,
   deleteLocalDraft,
+  getAutosavePreference,
   getDraftDivergenceStatus,
   getWorkspaceTexts,
   readDraft,
+  setAutosavePreference,
   writeDraft,
   type WorkspaceTextItem,
 } from "../lib/local-drafts";
@@ -42,6 +44,7 @@ import type {
 import {
   AlertTriangle,
   BookOpen,
+  Check,
   Edit,
   GitCommit,
   Loader2,
@@ -333,6 +336,9 @@ export function GlossEditor({
     message: "",
   });
   const [autosaveStatus, setAutosaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [autosaveEnabled, setAutosaveEnabled] = useState(true);
+  const [showSaveConfirmation, setShowSaveConfirmation] = useState(false);
+  const autosaveTimerRef = useRef<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isEditingMetadata, setIsEditingMetadata] = useState(false);
@@ -342,7 +348,14 @@ export function GlossEditor({
 
   useEffect(() => {
     setIsMounted(true);
+    setAutosaveEnabled(getAutosavePreference());
   }, []);
+
+  useEffect(() => {
+    if (!showSaveConfirmation) return;
+    const timer = window.setTimeout(() => setShowSaveConfirmation(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [showSaveConfirmation]);
 
 
   const [diffModalOpen, setDiffModalOpen] = useState(false);
@@ -392,10 +405,9 @@ export function GlossEditor({
   }, [currentSlug, initialDocument, autosaveStatus]);
 
   const hasChanges = useMemo(() => {
-    if (!documentState || !initialDocument) return false;
-    const currentDoc = editorDocToTextDocument(documentState);
-    return !areDocumentsIdentical(currentDoc, initialDocument);
-  }, [documentState, initialDocument]);
+    if (!documentState) return false;
+    return safeJsonStringify(documentState) !== savedSnapshot;
+  }, [documentState, savedSnapshot]);
 
   const canDiscard = hasChanges || (isMounted && divergenceStatus.isDiverged);
   const canSave = hasChanges && !isSaving;
@@ -512,18 +524,7 @@ export function GlossEditor({
 
   // Autosave to localStorage debounced at 300ms
   useEffect(() => {
-    if (!documentState || isLoading) return;
-
-    // Skip autosaving if no edits have actually been made compared to the baseline master edition
-    const currentDoc = editorDocToTextDocument(documentState);
-    const isIdentical = areDocumentsIdentical(currentDoc, initialDocument);
-
-    if (isIdentical) {
-      console.debug(`[autosave:${currentSlug}] State is identical to repo. Deleting draft and idling.`);
-      deleteLocalDraft(currentSlug);
-      setAutosaveStatus("idle");
-      return;
-    }
+    if (!isMounted || !autosaveEnabled || !documentState || isLoading) return;
 
     const currentStr = safeJsonStringify(documentState);
     if (currentStr === savedSnapshot) {
@@ -531,8 +532,17 @@ export function GlossEditor({
       return;
     }
 
+    const currentDoc = editorDocToTextDocument(documentState);
+    if (areDocumentsIdentical(currentDoc, initialDocument)) {
+      deleteLocalDraft(currentSlug);
+      setSavedSnapshot(currentStr);
+      setAutosaveStatus("idle");
+      return;
+    }
+
     setAutosaveStatus("saving");
     const timer = window.setTimeout(() => {
+      autosaveTimerRef.current = null;
       const res = writeDraft(documentState.slug || currentSlug, currentDoc, {
         baseHash: baselineHash,
       });
@@ -545,20 +555,19 @@ export function GlossEditor({
         }
         setAutosaveStatus("idle");
       } else {
+        setSavedSnapshot(currentStr);
         setAutosaveStatus("saved");
       }
     }, 300);
+    autosaveTimerRef.current = timer;
 
     return () => {
       window.clearTimeout(timer);
-      const docToFlush = editorDocToTextDocument(documentState);
-      if (!areDocumentsIdentical(docToFlush, initialDocument)) {
-        writeDraft(documentState.slug || currentSlug, docToFlush, {
-          baseHash: baselineHash,
-        });
+      if (autosaveTimerRef.current === timer) {
+        autosaveTimerRef.current = null;
       }
     };
-  }, [documentState, isLoading, currentSlug, savedSnapshot, baselineHash, initialDocument]);
+  }, [autosaveEnabled, isMounted, documentState, isLoading, currentSlug, savedSnapshot, baselineHash, initialDocument]);
 
   // Find active sentence and active token
   const activeSentence = documentState?.sentences.find((s) => s.id === activeSentenceId);
@@ -735,12 +744,24 @@ export function GlossEditor({
     }
   };
 
-  const saveToTina = async () => {
+  const saveToTina = useCallback(async (options?: { showPrompt?: boolean; showConfirmation?: boolean }) => {
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
     if (!documentState || isSaving) return;
+
+    const currentStr = safeJsonStringify(documentState);
+    if (currentStr === savedSnapshot) {
+      setAutosaveStatus("idle");
+      if (options?.showConfirmation) setShowSaveConfirmation(true);
+      return;
+    }
 
     const textDoc = editorDocToTextDocument(documentState);
     const isIdentical = areDocumentsIdentical(textDoc, initialDocument);
     const diffs = findDocumentDifferences(textDoc, initialDocument);
+    const targetSlug = textDoc.slug || currentSlug;
 
     console.log(`[saveToTina:${currentSlug}] Evaluating manual save:`, {
       isIdentical,
@@ -751,41 +772,50 @@ export function GlossEditor({
     });
 
     if (isIdentical) {
-      console.log(`[saveToTina:${currentSlug}] Rejecting save: document is identical to published edition.`);
-      setSaveStatus({
-        kind: "success",
-        message: "Document is identical to published edition. No draft needed.",
-      });
+      deleteLocalDraft(targetSlug);
+      setSavedSnapshot(currentStr);
+      setAutosaveStatus("idle");
+      if (options?.showConfirmation) setShowSaveConfirmation(true);
+      if (!options?.showConfirmation) {
+        setSaveStatus({
+          kind: "success",
+          message: "Document is identical to published edition. No draft needed.",
+        });
+      }
       return;
     }
 
     setIsSaving(true);
     setSaveStatus({ kind: "idle", message: "" });
 
-    const targetSlug = textDoc.slug || currentSlug;
-
     try {
       const res = writeDraft(targetSlug, textDoc, { baseHash: baselineHash });
       if (!res.ok) {
+        setAutosaveStatus("idle");
         setSaveStatus({
           kind: "error",
           message: res.error || res.message || "Failed to save local draft.",
         });
       } else {
-        const serialized = safeJsonStringify(documentState);
-        setSavedSnapshot(serialized);
-        setShowSyncPrompt(true);
-        setSaveStatus({
-          kind: "success",
-          message: `Saved working draft to browser storage. ${
-            isTinaAuthenticated()
-              ? 'Click "Commit Draft to Git" in the prompt below to publish your changes.'
-              : "Sign in to Tina Admin to commit your changes to Git."
-          }`,
-        });
+        setSavedSnapshot(currentStr);
+        setAutosaveStatus("saved");
+        if (options?.showPrompt) setShowSyncPrompt(true);
+        if (options?.showConfirmation) {
+          setShowSaveConfirmation(true);
+        } else {
+          setSaveStatus({
+            kind: "success",
+            message: `Saved working draft to browser storage. ${
+              isTinaAuthenticated()
+                ? 'Click "Commit Draft to Git" in the prompt below to publish your changes.'
+                : "Sign in to Tina Admin to commit your changes to Git."
+            }`,
+          });
+        }
       }
     } catch (error) {
       const errMessage = error instanceof Error ? error.message : "The save operation failed.";
+      setAutosaveStatus("idle");
       setSaveStatus({
         kind: "error",
         message: errMessage,
@@ -793,7 +823,34 @@ export function GlossEditor({
     } finally {
       setIsSaving(false);
     }
-  };
+  }, [baselineHash, currentSlug, documentState, initialDocument, isSaving, savedSnapshot]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== "s"
+      ) {
+        return;
+      }
+      event.preventDefault();
+      void saveToTina({ showPrompt: false, showConfirmation: true });
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [saveToTina]);
+
+  useEffect(() => {
+    if (autosaveEnabled || !hasChanges) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [autosaveEnabled, hasChanges]);
 
   const handleExportJson = () => {
     if (!documentState) return;
@@ -1024,6 +1081,11 @@ export function GlossEditor({
           title={
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
               <span>{documentState.title}</span>
+              {!autosaveEnabled && hasChanges && (
+                <span style={{ color: "#b45309", fontSize: "0.75rem", fontWeight: 600 }}>
+                  Unsaved edits
+                </span>
+              )}
               <button
                 type="button"
                 onClick={handleOpenMetadataModal}
@@ -1094,9 +1156,43 @@ export function GlossEditor({
               )}
 
               <div className="workspace-actions" style={{ marginLeft: "auto" }}>
-                {(autosaveStatus === "saved" || autosaveStatus === "saving") && (
-                  <span className={`editor-dirty ${autosaveStatus === "saved" ? "is-clean" : "is-dirty"}`}>
-                    {autosaveStatus === "saved" ? "✓ Draft saved" : "Autosaving..."}
+                <label
+                  title="Automatically save edits to browser storage"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", fontSize: "0.75rem", color: "var(--muted-ink)" }}
+                >
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-label="Autosave"
+                    checked={autosaveEnabled}
+                    onChange={(event) => {
+                      const enabled = event.target.checked;
+                      setAutosavePreference(enabled);
+                      setAutosaveEnabled(enabled);
+                      setShowSaveConfirmation(false);
+                      if (!enabled) setAutosaveStatus("idle");
+                    }}
+                    style={{ accentColor: "var(--accent)" }}
+                  />
+                  <span>Autosave</span>
+                </label>
+
+                {autosaveEnabled && (
+                  <span
+                    role="status"
+                    aria-live="polite"
+                    style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                  >
+                    {showSaveConfirmation ? (
+                      <span className="text-xs text-muted-foreground animate-pulse">Draft saved!</span>
+                    ) : autosaveStatus === "saving" ? (
+                      <span className="text-xs text-muted-foreground animate-pulse">Saving...</span>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-xs text-muted-foreground">Draft saved locally</span>
+                      </>
+                    )}
                   </span>
                 )}
 
@@ -1176,20 +1272,22 @@ export function GlossEditor({
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={saveToTina}
-                    disabled={!canSave}
-                    className="workspace-button workspace-button-primary"
-                    title={
-                      !hasChanges
-                        ? "No local changes to save"
-                        : "Save working draft to browser storage (and sync to Git if connected)"
-                    }
-                  >
-                    <Save style={{ width: "0.9rem", height: "0.9rem", marginRight: "0.35rem" }} />
-                    {isSaving ? "Saving..." : "Save draft"}
-                  </button>
+                  {!autosaveEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => void saveToTina({ showPrompt: true })}
+                      disabled={!canSave}
+                      className="workspace-button workspace-button-primary"
+                      title={
+                        !hasChanges
+                          ? "No local changes to save"
+                          : "Save working draft to browser storage"
+                      }
+                    >
+                      <Save style={{ width: "0.9rem", height: "0.9rem", marginRight: "0.35rem" }} />
+                      {isSaving ? "Saving..." : "Save draft"}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -1930,12 +2028,8 @@ export function GlossEditor({
           document={documentState}
           onClose={() => setIsEditingMetadata(false)}
           onSave={(patch) => {
-            const nextState = { ...documentState, ...patch };
-            setDocumentState(nextState);
+            setDocumentState((current) => ({ ...current, ...patch }));
             setIsEditingMetadata(false);
-            const textDoc = editorDocToTextDocument(nextState);
-            writeDraft(nextState.slug || currentSlug, textDoc, { baseHash: baselineHash });
-            setAutosaveStatus("saved");
           }}
         />
       )}
